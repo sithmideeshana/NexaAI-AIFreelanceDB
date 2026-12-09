@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaAI — AI Freelance & Services Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Brand & Language Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div>
+          <div class="brand-row">
+            <span class="brand-name" id="brand-name">NexaAI</span>
+            <span class="pill-tag">AI Talent & Services</span>
+          </div>
+          <p class="brand-sub" id="main-title">Smart AI Freelance & Services Marketplace</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="header-user-chip" class="user-chip" style="display: none;"></div>
+        <div class="lang-switch">
+          <button type="button" class="active" onclick="setLanguage('en')" id="btn-en">EN</button>
+          <button type="button" onclick="setLanguage('si')" id="btn-si">සිං</button>
+          <button type="button" onclick="setLanguage('ta')" id="btn-ta">தமி</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Smart Assistant Bar -->
+    <section class="card assistant-card">
+      <div class="assistant-head">
+        <div>
+          <h2 id="nlp-heading">Smart Assistant — Tell us what you want to do</h2>
+          <p class="hint" id="nlp-hint">
+            Type in English, Sinhala, or Tamil. Example: "register as freelancer named Kavindu"
+          </p>
+        </div>
+      </div>
+      <div class="row">
+        <input type="text" id="nlp-input" placeholder="e.g., I want to hire someone for a chatbot..." />
+        <div class="nexa-chip-row" id="nexaQuickChips">
+          <button type="button" class="nexa-chip" data-prompt="I want to register as a freelancer offering AI & web automation">✨ Join as AI Freelancer</button>
+          <button type="button" class="nexa-chip" data-prompt="I want to hire a developer to build a custom chatbot">🚀 Hire a Builder</button>
+          <button type="button" class="nexa-chip" data-prompt="මට AI freelancer කෙනෙක් විදියට ලියාපදිංචි වෙන්න ඕනේ">🇱🇰 සිංහලෙන් උත්සාහ කරන්න</button>
+        </div>
+        <button type="button" class="btn primary" onclick="runNlpHelper()" id="nlp-btn">Fill Form for Me</button>
+      </div>
+      <p id="nlp-status" class="status-text"></p>
+    </section>
+
+    <!-- Step 1: Sign In / Sign Up -->
+    <section class="card auth-card" id="auth-section">
+      <div class="tabs">
+        <button type="button" class="tab active" id="tab-login" onclick="switchMode('login')">Sign In</button>
+        <button type="button" class="tab" id="tab-signup" onclick="switchMode('signup')">Sign Up</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label id="lbl-role" for="role-select">Select Role</label>
+            <select id="role-select">
+              <option value="Freelancer">Freelancer</option>
+              <option value="Client">Client / Organization</option>
+              <option value="Admin">Admin</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="name-group" style="display: none;">
+            <label id="lbl-name" for="full-name">Full Name</label>
+            <input type="text" id="full-name" placeholder="e.g., Sithmi Deeshana" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label id="lbl-email" for="email-input">Email</label>
+            <input type="email" id="email-input" placeholder="e.g., sithmi@example.lk" autocomplete="off" required />
+          </div>
+
+          <div class="form-group">
+            <label id="lbl-pass" for="password-input">Password</label>
+            <input type="password" id="password-input" placeholder="Enter your password" autocomplete="new-password" required />
+          </div>
+        </div>
+
+        <div id="signup-extra-block" style="display: none;">
+          <div class="form-group" id="extra-group">
+            <label id="lbl-extra" for="extra-input">NIC / Business Reg / Staff Code</label>
+            <input type="text" id="extra-input" placeholder="e.g., 200354102918 or STAFF-01" />
+          </div>
+
+          <div class="form-group">
+            <label for="avatar-file-input">Profile Picture (Builds Trust)</label>
+            <div class="avatar-picker-row">
+              <img id="signup-avatar-preview" class="avatar-lg" alt="Avatar preview" />
+              <div class="avatar-controls">
+                <input type="file" id="avatar-file-input" accept="image/*" onchange="handleSignupAvatarUpload(event)" />
+                <div class="preset-row">
+                  <button type="button" class="small-btn" onclick="selectPresetAvatar('alex')">Preset 1</button>
+                  <button type="button" class="small-btn" onclick="selectPresetAvatar('maya')">Preset 2</button>
+                  <button type="button" class="small-btn" onclick="selectPresetAvatar('dev')">Preset 3</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn primary full-btn" id="submit-auth-btn">Continue to Verification</button>
+      </form>
+    </section>
+
+    <!-- Step 2: OTP Verification -->
+    <section class="card auth-card" id="verify-section" style="display: none;">
+      <h2 id="verify-heading">Verification Required</h2>
+      <p id="verify-info" class="hint"></p>
+      <form onsubmit="handleVerifySubmit(event)">
+        <div class="form-group">
+          <label id="lbl-otp" for="otp-input">Enter 6-Digit Verification Code</label>
+          <input type="text" id="otp-input" maxlength="6" required />
+        </div>
+        <div class="row">
+          <button type="button" class="btn" onclick="backToAuth()" id="back-btn">Back</button>
+          <button type="submit" class="btn primary" id="verify-btn">Verify & Enter</button>
+        </div>
+      </form>
+      <p id="verify-error" class="error-text"></p>
+    </section>
+
+    <!-- Step 3: Distinct Role Workspace -->
+    <section class="workspace-shell" id="workspace-section" style="display: none;">
+      <div class="role-banner" id="role-banner">
+        <div class="profile-hero">
+          <img id="workspace-avatar" class="avatar-xl" alt="Profile photo" />
+          <div>
+            <span class="role-badge" id="role-badge">ROLE</span>
+            <h2 id="welcome-heading">Welcome</h2>
+            <p id="session-details" class="banner-sub"></p>
+            <label class="small-btn upload-inline-btn" style="margin-top: 8px; display: inline-block;">
+              Change Photo
+              <input type="file" accept="image/*" style="display: none;" onchange="updateCurrentUserAvatar(event)" />
+            </label>
+          </div>
+        </div>
+        <button type="button" class="btn ghost-light" onclick="logoutUser()" id="logout-btn">Sign Out</button>
+      </div>
+
+      <div class="kpi-grid" id="role-kpis"></div>
+
+      <div class="card workspace-card">
+        <div class="tabs" id="workspace-tabs"></div>
+        <div id="role-content"></div>
+      </div>
+    </section>
+  </div>
+  <!-- Custom NexaAI Modal -->
+<div id="nexaModalOverlay" class="nexa-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="nexaModalTitle" hidden>
+  <div class="nexa-modal-card">
+    <div class="nexa-modal-top">
+      <span class="nexa-badge">NEXAAI NOTICE</span>
+      <button type="button" id="nexaModalClose" class="nexa-close-btn" aria-label="Close modal">&times;</button>
+    </div>
+    <h3 id="nexaModalTitle" class="nexa-modal-title">Account Not Found</h3>
+    <p id="nexaModalMessage" class="nexa-modal-message"></p>
+    <div class="nexa-modal-actions">
+      <button type="button" id="nexaModalPrimary" class="nexa-btn-primary">Got it</button>
+    </div>
+  </div>
+</div>
+
+  
+
+<script src="app.js"></script>
+  
+</body>
+</html>
